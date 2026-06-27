@@ -293,8 +293,10 @@ export default class Resource<Entity, Query, ID> {
     processed.add(nestedResource)
 
     includes.push([prefixedName, relationship])
-    for (const [name, relationship] of nestedResource.getOwnAutoIncludeRelationships(detail)) {
-      nestedResource.collectAutoIncludes(includes, name, relationship, detail, processed, prefixedName)
+
+    const nestedDetail = relationship.plural ? false : detail
+    for (const [name, relationship] of nestedResource.getOwnAutoIncludeRelationships(nestedDetail)) {
+      nestedResource.collectAutoIncludes(includes, name, relationship, nestedDetail, processed, prefixedName)
     }
   }
 
@@ -690,6 +692,7 @@ export default class Resource<Entity, Query, ID> {
 
   public async entityToDocument(entity: Entity, adapter: Adapter<Entity, Query, ID> | undefined, context: RequestContext, options: EntityToDocumentOptions = {}): Promise<Document<ID>> {
     const {
+      meta = {},
       detail = true,
     } = options
 
@@ -698,9 +701,9 @@ export default class Resource<Entity, Query, ID> {
     const attributes = await this.getAttributes(entity, detail, adapter, context)
     const relationships = await this.getRelationships(entity, detail, adapter, context)
 
-    const document = new Document(this, id, attributes, relationships)
+    const document = new Document(this, id, attributes, relationships, {}, detail)
     await this.injectDocumentMeta(document, entity, context)
-    Object.assign(document.meta, options.meta ?? {})
+    Object.assign(document.meta, meta ?? {})
     return document
   }
   

@@ -12,6 +12,7 @@ export default class Document<ID> {
     public readonly attributes:    Record<string, any> = {},
     public readonly relationships: Record<string, Relationship<unknown>> = {},
     public meta: Meta = {},
+    public readonly detail: boolean = true,
   ) {}
 
   public toLinkage(): Linkage<ID> {

@@ -1,8 +1,8 @@
-import { MapBuilder, sparse } from 'ytil'
+import { MapBuilder, wrapArray } from 'ytil'
 import Document from './Document'
 import JSONAPI from './JSONAPI'
 import RequestContext from './RequestContext'
-import { EntityToDocumentOptions, Linkage, Relationship } from './types'
+import { EntityToDocumentOptions, Linkage } from './types'
 
 export default class IncludeCollector<Entity, Query> {
 
@@ -55,9 +55,8 @@ export default class IncludeCollector<Entity, Query> {
   private async collectOne(base: Document<unknown>[], expression: string, collected: Document<unknown>[]) {
     const [head, ...tail] = expression.split('+')
 
-    // Find the relationships in the document and flatten to all linkages.
-    const relationships = this.collectRelationships(base, head)
-    const linkages = relationships.flatMap(it => it.data == null ? [] : it.data)
+    // Find the relationships for all base documents.
+    const linkages = this.collectRelatedLinkages(base, head)
 
     // Split linkages by type (relationships can be polymorphic).
     const documents = await this.collectDocuments(linkages)
@@ -76,18 +75,27 @@ export default class IncludeCollector<Entity, Query> {
     }
   }
 
-  private collectRelationships(documents: Document<unknown>[], name: string): Relationship<unknown>[] {
-    const relationships: Relationship<unknown>[] = []
+  private collectRelatedLinkages(documents: Document<unknown>[], name: string): Array<[Linkage<unknown>, boolean]> {
+    const collected = new Map<string, [Linkage<unknown>, boolean]>()
+
     for (const document of documents) {
-      if (document.relationships[name] != null) {
-        relationships.push(document.relationships[name])
+      const relationship = document.resource.relationships[name]
+      const data = document.relationships[name]?.data ?? null
+      if (data == null) { continue }
+
+      const detail = relationship == null ? false : relationship.plural ? false : true
+
+      for (const linkage of wrapArray(data)) {
+        const key = `${linkage.type}:${linkage.id}`
+        const existing = collected.get(key)
+        collected.set(key, [linkage, existing?.[1] || detail])
       }
     }
-    return relationships
+    return Array.from(collected.values())
   }
 
-  private async collectDocuments(linkages: Linkage<unknown>[]) {
-    const byType = MapBuilder.groupBy(linkages, it => it.type)
+  private async collectDocuments(linkages: Array<[Linkage<unknown>, boolean]>): Promise<Document<unknown>[]> {
+    const byType = MapBuilder.groupBy(linkages, it => it[0].type)
     const documents: Document<unknown>[] = []
 
     for (const [type, linkages] of byType) {
@@ -95,18 +103,28 @@ export default class IncludeCollector<Entity, Query> {
       if (resource == null) { continue }
 
       const adapter = resource.adapter(this.context.clone(true))
-      const allIDs = linkages.map(it => it.id)
 
-      // Check if we have already collected some.
-      const existingDocuments = sparse(allIDs.map(id => this.collected.get(type)?.find(doc => doc.id === id)))
-      const newIDs = allIDs.filter(id => !existingDocuments.some(doc => doc.id === id))
+      // Find out which IDs we need to fetch.
+      const existing: Document<unknown>[] = []
+      const newIDs: unknown[] = []
+      const details = new Map<string, boolean>()
+      for (const [linkage, detail] of linkages) {
+        const document = this.collected.get(type)?.find(it => it.id === linkage.id)
+        if (document == null || (detail && !document.detail)) {
+          newIDs.push(linkage.id)
+          details.set(`${linkage.type}:${linkage.id}`, detail)
+        } else {
+          existing.push(document)
+        }
+      }
 
-      documents.push(...existingDocuments)
+      documents.push(...existing)
 
       const query = await resource.applyFilters(adapter.query(), {id: newIDs}, adapter, this.context)
       const response = await adapter.list(query, {collectingIncludes: true})
       for (const entity of response.data) {
-        const document = await resource.entityToDocument(entity, adapter, this.context)
+        const detail = details.get(`${resource.type}:${entity.id}`) ?? false
+        const document = await resource.entityToDocument(entity, adapter, this.context, {detail})
         documents.push(document)
       }
     }
