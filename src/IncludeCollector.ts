@@ -120,12 +120,14 @@ export default class IncludeCollector<Entity, Query> {
 
       documents.push(...existing)
 
-      const query = await resource.applyFilters(adapter.query(), {id: newIDs}, adapter, this.context)
-      const response = await adapter.list(query, {collectingIncludes: true})
-      for (const entity of response.data) {
-        const detail = details.get(`${resource.type}:${entity.id}`) ?? false
-        const document = await resource.entityToDocument(entity, adapter, this.context, {detail})
-        documents.push(document)
+      if (newIDs.length > 0) {
+        const query = await resource.applyFilters(adapter.query(), {id: newIDs}, adapter, this.context)
+        const response = await adapter.list(query, {collectingIncludes: true})
+        for (const entity of response.data) {
+          const detail = details.get(`${resource.type}:${entity.id}`) ?? false
+          const document = await resource.entityToDocument(entity, adapter, this.context, {detail})
+          documents.push(document)
+        }
       }
     }
 
