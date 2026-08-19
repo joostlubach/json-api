@@ -32,7 +32,7 @@ export default class RequestContext<P extends Record<string, any> = Record<strin
   // #region Action related info
 
   public get actionClass() {
-    if (this.action === 'list' || this.action === 'show') {
+    if (this.action === 'list' || this.action === 'search' || this.action === 'show') {
       return ActionClass.Read
     } else if (this.action === 'create' || this.action === 'update') {
       return ActionClass.Write
