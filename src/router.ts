@@ -22,6 +22,7 @@ import {
   ShowActionOptions,
   UpdateActionOptions,
 } from './types'
+import { booleanQueryParam } from './util'
 
 export function router<M, Q, I>(jsonAPI: JSONAPI<M, Q, I>): Router {
   const router = Router()
@@ -329,7 +330,7 @@ export function extractRetrievalActionOptions(context: RequestContext, defaultDe
     .map(it => it.trim())
     .filter(it => it !== '')
 
-  const detail = context.param('detail', z.boolean().default(defaultDetail))
+  const detail = context.param('detail', booleanQueryParam()) ?? defaultDetail
 
   return {include, detail}
 }

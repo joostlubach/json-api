@@ -185,7 +185,7 @@ export default class OpenAPIGenerator {
       })),
       required: objectKeys(relationships).filter(key => {
         const relationship = relationships[key]
-        return !relationship.detail && !relationship.if
+        return (relationship.enabled ?? true) === true && !relationship.if
       }),
     }
   }

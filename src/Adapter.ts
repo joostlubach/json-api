@@ -59,6 +59,7 @@ export type OpenAPIDocumentation = Pick<OpenAPIV3_1.SchemaObject,
 
 export interface ListOptions {
   collectingIncludes?: boolean
+  detail?:             boolean
 }
 
 export interface MutationOptions {

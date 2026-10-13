@@ -958,9 +958,9 @@ describe("openapi", () => {
       it("should not require (aka guarantee presence of as it's only a response schema) detail relationships", async () => {
         jsonAPI.registry.modify('parents', cfg => {
           cfg.relationships!.children = {
-            type:   'parents',
-            plural: true,
-            detail: true,
+            type:    'parents',
+            plural:  true,
+            enabled: 'detail',
           }
         })
 

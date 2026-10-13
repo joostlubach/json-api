@@ -43,7 +43,7 @@ describe("show", () => {
   it("should include detail attributes", async () => {
     jsonAPI.registry.modify('parents', cfg => {
       cfg.attributes.age = {
-        detail: true,
+        enabled: 'detail',
       }
     })
 
@@ -55,9 +55,9 @@ describe("show", () => {
   it("should include detail relationships", async () => {
     jsonAPI.registry.modify('parents', cfg => {
       cfg.relationships!.children = {
-        type:   'children',
-        plural: true,
-        detail: true,
+        type:    'children',
+        plural:  true,
+        enabled: 'detail',
       }
     })
 

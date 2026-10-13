@@ -9,7 +9,7 @@ describe("create", () => {
 
   beforeEach(() => {
     jsonAPI.registry.modify('parents', cfg => {
-      cfg.attributes.age = {detail: true}
+      cfg.attributes.age = {enabled: 'detail'}
     })
   })
 

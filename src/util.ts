@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DetailFlag } from './ResourceConfig'
 
 export function operationForAction(action: string): '$read' | '$write' | '$custom' {
   switch (action) {
@@ -18,4 +19,8 @@ export function booleanQueryParam() {
     if (val === '0' || val === 'false' || val === 'no' || val === '') { return false }
     return true
   }, z.boolean().optional())
+}
+
+export function resolveDetailFlag(flag: DetailFlag, detail: boolean) {
+  return flag === 'detail' ? detail : flag
 }

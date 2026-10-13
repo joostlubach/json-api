@@ -29,6 +29,7 @@ import {
   Sort,
   UpdateActionOptions,
 } from './types'
+import { resolveDetailFlag } from './util'
 
 export default class Resource<Entity, Query, ID> {
 
@@ -173,9 +174,8 @@ export default class Resource<Entity, Query, ID> {
   private async getAttributes(entity: Entity, detail: boolean, adapter: Adapter<Entity, Query, ID> | undefined, context: RequestContext) {
     const attributes: Record<string, any> = {}
     for (const [name, attribute] of objectEntries(this.attributes)) {
-      if (!await this.attributeAvailable(attribute, entity, true, context)) { continue }
+      if (!await this.attributeAvailable(attribute, entity, detail, context)) { continue }
       if (!this.attributeReadable(attribute, entity, context)) { continue }
-      if (!detail && attribute.detail) { continue }
       attributes[name] = await this.getAttributeValue(entity, name, attribute, adapter, context)
     }
     return attributes
@@ -229,10 +229,17 @@ export default class Resource<Entity, Query, ID> {
 
   public async attributeAvailable(attribute: AttributeConfig<Entity, Query, ID> | undefined, entity: Entity, detail: boolean, context: RequestContext) {
     if (attribute == null) { return false }
-    if (attribute.detail && !detail) { return false }
+    if (!resolveDetailFlag(attribute.enabled ?? true, detail)) { return false }
     if (attribute.if == null) { return true }
     if (!await attribute.if.call(this, entity, context)) { return false }
     return true
+  }
+
+  /**
+   * Whether the attribute's underlying data should be loaded by the adapter. Defaults to whether it's enabled.
+   */
+  public attributeSelected(attribute: AttributeConfig<Entity, Query, ID>, detail: boolean) {
+    return resolveDetailFlag(attribute.select ?? attribute.enabled ?? true, detail)
   }
 
   public attributeWritable(attribute: AttributeConfig<Entity, Query, ID> , entity: Entity, create: boolean, context: RequestContext) {
@@ -261,7 +268,7 @@ export default class Resource<Entity, Query, ID> {
   }
 
   public async relationshipAvailable(relationship: RelationshipConfig<Entity, Query, ID>, entity: Entity, detail: boolean, context: RequestContext) {
-    if (relationship.detail && !detail) { return false }
+    if (!resolveDetailFlag(relationship.enabled ?? true, detail)) { return false }
     if (relationship.if == null) { return true }
     return await relationship.if.call(this, entity, context)
   }
@@ -301,12 +308,7 @@ export default class Resource<Entity, Query, ID> {
   }
 
   private getOwnAutoIncludeRelationships(detail: boolean): Array<[string, RelationshipConfig<Entity, Query, ID>]> {
-    return objectEntries(this.relationships).filter(([name, rel]) => {
-      if (!rel.include) { return false }
-      if (rel.include === true) { return true }
-      if (rel.include.detail && !detail) { return false }
-      return true
-    })
+    return objectEntries(this.relationships).filter(([, rel]) => resolveDetailFlag(rel.include ?? false, detail))
   }
 
   private async getRelationshipValue(entity: Entity, name: string, relationship: RelationshipConfig<Entity, Query, ID>, adapter: Adapter<Entity, Query, ID> | undefined, context: RequestContext): Promise<Relationship<unknown>> {
@@ -397,7 +399,7 @@ export default class Resource<Entity, Query, ID> {
 
     const adapter = getAdapter()
     const query = await this.listQuery(adapter, context)
-    const {data, included, meta} = await adapter.list(query)
+    const {data, included, meta} = await adapter.list(query, {detail})
 
     return await this.collectionPack(
       data,

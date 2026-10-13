@@ -127,10 +127,16 @@ export interface ResourceConfig<Entity, Query, ID> {
 
 // #region Attribute types
 
+/**
+ * `'detail'` means only for detail documents, i.e. when showing a single resource or when explicitly requested.
+ */
+export type DetailFlag = boolean | 'detail'
+
 export type AttributeMap<E, Q, I> = Record<string, AttributeConfig<E, Q, I> | true>
 export interface AttributeConfig<E, Q, I> {
   writable?:  boolean | AttributeIf<E, Q, I> | 'create'
-  detail?:    boolean
+  enabled?:   DetailFlag
+  select?:    DetailFlag
   if?:        AttributeIf<E, Q, I>
   get?:       AttributeGetter<E, Q, I>
   set?:       AttributeSetter<E, Q, I>
@@ -158,13 +164,9 @@ export type RelationshipConfig<E, Q, I> = SingularRelationshipConfig<E, Q, I> | 
 interface RelationshipConfigCommon<E, Q, I> {
   type?:     string
   writable?: boolean | 'create'
-  detail?:   boolean
+  enabled?:  DetailFlag
   if?:       (this: Resource<E, Q, I>, entity: E, context: RequestContext) => boolean | Promise<boolean>
-  include?:  boolean | RelationshipIncludeConfig
-}
-
-export interface RelationshipIncludeConfig {
-  detail?: boolean
+  include?:  DetailFlag
 }
 
 export type SingularRelationshipConfig<E, Q, I> = RelationshipConfigCommon<E, Q, I> & {

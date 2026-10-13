@@ -75,7 +75,7 @@ describe("list", () => {
     it("should not include detail attributes", async () => {
       jsonAPI.registry.modify('parents', cfg => {
         cfg.attributes.age = {
-          detail: true,
+          enabled: 'detail',
         }
       })
 
@@ -84,12 +84,36 @@ describe("list", () => {
       expect(out.data[0].attributes).toEqual({family: 'a', name: "Alice"})
     })
 
+    it("should include detail attributes when asked for detail", async () => {
+      jsonAPI.registry.modify('parents', cfg => {
+        cfg.attributes.age = {
+          enabled: 'detail',
+        }
+      })
+
+      const pack = await jsonAPI.list('parents', context('list'), {detail: true})
+      const out = pack.serialize()
+      expect(out.data[0].attributes).toEqual({family: 'a', name: "Alice", age: 30})
+    })
+
+    it("should never include disabled attributes", async () => {
+      jsonAPI.registry.modify('parents', cfg => {
+        cfg.attributes.age = {
+          enabled: false,
+        }
+      })
+
+      const pack = await jsonAPI.list('parents', context('list'), {detail: true})
+      const out = pack.serialize()
+      expect(out.data[0].attributes).toEqual({family: 'a', name: "Alice"})
+    })
+
     it("should not include detail relationships", async () => {
       jsonAPI.registry.modify('parents', cfg => {
         cfg.relationships!.children = {
-          type:   'children',
-          plural: true,
-          detail: true,
+          type:    'children',
+          plural:  true,
+          enabled: 'detail',
         }
       })
 
