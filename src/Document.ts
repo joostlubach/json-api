@@ -1,5 +1,5 @@
 import { isPlainObject, mapValues } from 'lodash'
-import { objectEntries, objectKeys } from 'ytil'
+import { objectEntries, objectKeys } from '@mosdev/ytil'
 import APIError from './APIError'
 import ResourceRegistry from './ResourceRegistry'
 import { AnyResource, Linkage, Meta, Relationship } from './types'

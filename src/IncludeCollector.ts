@@ -1,4 +1,4 @@
-import { MapBuilder, wrapArray } from 'ytil'
+import { MapBuilder, wrapArray } from '@mosdev/ytil'
 import Document from './Document'
 import JSONAPI from './JSONAPI'
 import RequestContext from './RequestContext'

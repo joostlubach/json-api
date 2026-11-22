@@ -4,7 +4,7 @@ import { camelCase, cloneDeep, get, isPlainObject, mapValues, merge, upperFirst 
 import { OpenAPIV3, OpenAPIV3_1 } from 'openapi-types'
 import * as Path from 'path'
 import yaml from 'yaml'
-import { deepMapValues, objectKeys, sparse } from 'ytil'
+import { deepMapValues, objectKeys, sparse } from '@mosdev/ytil'
 import Adapter from '../Adapter'
 import JSONAPI from '../JSONAPI'
 import RequestContext from '../RequestContext'

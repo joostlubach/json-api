@@ -1,5 +1,5 @@
 import { isObject } from 'lodash'
-import { wrapArray } from 'ytil'
+import { wrapArray } from '@mosdev/ytil'
 import Adapter from './Adapter'
 import Collection from './Collection'
 import IncludeCollector from './IncludeCollector'

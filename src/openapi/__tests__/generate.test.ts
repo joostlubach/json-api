@@ -1,7 +1,7 @@
 import SwaggerParser from '@apidevtools/swagger-parser'
 import { OpenAPIV3_1 } from 'openapi-types'
 import { vi } from 'vitest'
-import { select } from 'ytil'
+import { select } from '@mosdev/ytil'
 import { context, MockAdapter, mockJSONAPI } from '../../__tests__/mock'
 import { OpenAPIGeneratorOptions } from '../types'
 

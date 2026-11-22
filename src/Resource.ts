@@ -1,6 +1,6 @@
 import { singularize } from 'inflected'
 import { isArray, isFunction, mapValues, uniq } from 'lodash'
-import { isPlainObject, objectEntries } from 'ytil'
+import { isPlainObject, objectEntries } from '@mosdev/ytil'
 import { z } from 'zod'
 import APIError from './APIError'
 import Adapter, { GetResponse } from './Adapter'

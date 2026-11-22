@@ -1,5 +1,5 @@
 import { OpenAPIV3_1 } from 'openapi-types'
-import { sparse } from 'ytil'
+import { sparse } from '@mosdev/ytil'
 
 export const bulkSelector = (): OpenAPIV3_1.SchemaObject => ({
   type: 'object',

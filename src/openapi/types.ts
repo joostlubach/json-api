@@ -1,5 +1,5 @@
 import { OpenAPIV3_1 } from 'openapi-types'
-import { DeepPartial } from 'ytil'
+import { DeepPartial } from '@mosdev/ytil'
 
 import { CommonActions } from '../types'
 

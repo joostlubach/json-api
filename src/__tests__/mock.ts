@@ -1,6 +1,6 @@
 import { isArray, isPlainObject } from 'lodash'
 import { OpenAPIV3_1 } from 'openapi-types'
-import { dynamicProxy } from 'yest'
+import { dynamicProxy } from '@mosdev/yest'
 import Adapter, {
   CreateResponse,
   GetResponse,

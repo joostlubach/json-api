@@ -1,6 +1,6 @@
 import { Request } from 'express'
 import { isArray, isPlainObject } from 'lodash'
-import { objectKeys, objectValues } from 'ytil'
+import { objectKeys, objectValues } from '@mosdev/ytil'
 import RequestContext from './RequestContext'
 import Resource from './Resource'
 

@@ -1,5 +1,5 @@
 import { isArray, isFunction } from 'lodash'
-import { slugify } from 'ytil'
+import { slugify } from '@mosdev/ytil'
 import { Filters, Sort } from '../types'
 
 export interface Parent {

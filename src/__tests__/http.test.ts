@@ -1,7 +1,7 @@
 import express, { Application, NextFunction, Request, Response, Router } from 'express'
 import supertest from 'supertest'
 import { vi } from 'vitest'
-import { objectKeys } from 'ytil'
+import { objectKeys } from '@mosdev/ytil'
 import Document from '../Document'
 import { JSONAPIOptions } from '../JSONAPI'
 import Pack from '../Pack'

@@ -1,5 +1,5 @@
 import chalk from 'chalk-template'
-import { Deps } from 'ydeps'
+import { Deps } from '@mosdev/ydeps'
 import APIError from './APIError'
 import JSONAPI from './JSONAPI'
 import RequestContext from './RequestContext'

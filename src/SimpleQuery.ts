@@ -1,4 +1,4 @@
-import { Constructor, objectEntries } from 'ytil'
+import { Constructor, objectEntries } from '@mosdev/ytil'
 import { Filters, Sort } from './types'
 
 export class SimpleQuery<T> {

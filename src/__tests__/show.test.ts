@@ -1,4 +1,4 @@
-import { delay, slugify } from 'ytil'
+import { delay, slugify } from '@mosdev/ytil'
 import db from './db'
 import { context, mockJSONAPI } from './mock'
 

@@ -1,6 +1,6 @@
 import { camelCase, upperFirst } from 'lodash'
 import { OpenAPIV3_1 } from 'openapi-types'
-import { sparse } from 'ytil'
+import { sparse } from '@mosdev/ytil'
 import Resource from '../Resource'
 import { JSONAPIRoute } from '../types'
 import { pathParam, queryParam } from './objects'
