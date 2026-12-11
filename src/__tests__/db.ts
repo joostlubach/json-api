@@ -1,5 +1,5 @@
+import { objectEntries, slugify } from '@mosdev/ytil'
 import { isArray, isFunction } from 'lodash'
-import { slugify } from '@mosdev/ytil'
 import { Filters, Sort } from '../types'
 
 export interface Parent {
@@ -103,7 +103,7 @@ export class Db {
   }
 
   private match(query: Query, entity: Entity) {
-    for (const [name, value] of Object.entries(query.filters)) {
+    for (const [name, value] of objectEntries(query.filters)) {
       if (isFunction(value)) {
         if (!value((entity as any)[name])) {
           return false

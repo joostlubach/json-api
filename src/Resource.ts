@@ -1,6 +1,6 @@
+import { isPlainObject, objectEntries } from '@mosdev/ytil'
 import { singularize } from 'inflected'
 import { isArray, isFunction, mapValues, uniq } from 'lodash'
-import { isPlainObject, objectEntries } from '@mosdev/ytil'
 import { z } from 'zod'
 import APIError from './APIError'
 import Adapter, { GetResponse } from './Adapter'
@@ -203,7 +203,7 @@ export default class Resource<Entity, Query, ID> {
   }
 
   private async setAttributes(entity: Entity, document: Document<ID>, create: boolean, adapter: Adapter<Entity, Query, ID> | undefined, context: RequestContext) {
-    for (const [name, value] of Object.entries(document.attributes)) {
+    for (const [name, value] of objectEntries(document.attributes)) {
       const attribute = this.attributes[name]
 
       if (!await this.attributeAvailable(attribute, entity, true, context)) {
@@ -275,7 +275,7 @@ export default class Resource<Entity, Query, ID> {
 
   private async getRelationships(entity: Entity, detail: boolean, adapter: Adapter<Entity, Query, ID> | undefined, context: RequestContext) {
     const relationships: Record<string, Relationship<unknown>> = {}
-    for (const [name, relationship] of Object.entries(this.relationships)) {
+    for (const [name, relationship] of objectEntries(this.relationships)) {
       if (!await this.relationshipAvailable(relationship, entity, detail, context)) { continue }
       relationships[name] = await this.getRelationshipValue(entity, name, relationship, adapter, context)
     }
